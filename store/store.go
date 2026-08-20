@@ -192,11 +192,11 @@ func (s *Store) CreateBuild(p *pipeline.Pipeline, trigger, repo, branch, commit,
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	s.counters[p.Name]++
+	num := s.bumpCounter(p.Name)
 	b := &Build{
 		ID:        newID(),
 		Pipeline:  p.Name,
-		Number:    s.counters[p.Name],
+		Number:    num,
 		State:     StatePending,
 		Trigger:   trigger,
 		Repo:      repo,
@@ -232,6 +232,12 @@ func (s *Store) CreateBuild(p *pipeline.Pipeline, trigger, repo, branch, commit,
 	s.order = append(s.order, b.ID)
 	s.logs[b.ID] = make(map[string]*logBuffer)
 	return b
+}
+
+// bumpCounter 把指定流水线的构建计数加一并返回新编号。调用方需持有 s.mu。
+func (s *Store) bumpCounter(name string) int {
+	s.counters[name]++
+	return s.counters[name]
 }
 
 // GetBuild 获取构建（返回的是共享指针，调用方读取字段需自行持锁或用 Snapshot）。
