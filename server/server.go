@@ -32,6 +32,7 @@ type Server struct {
 func New(opts Options) *Server {
 	s := &Server{opts: opts}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", s.handleHealth)
 
 	// WebUI
 	mux.Handle("GET /", http.FileServerFS(web.FS))
