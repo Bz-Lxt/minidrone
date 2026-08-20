@@ -236,8 +236,13 @@ func (s *Store) CreateBuild(p *pipeline.Pipeline, trigger, repo, branch, commit,
 
 // bumpCounter 把指定流水线的构建计数加一并返回新编号。调用方需持有 s.mu。
 func (s *Store) bumpCounter(name string) int {
-	s.counters[name]++
+	applyCounterDelta(s.counters, name, 1)
 	return s.counters[name]
+}
+
+// applyCounterDelta 把增量 delta 累加进 name 对应的构建计数。
+func applyCounterDelta(m map[string]int, name string, delta int) {
+	m[name] = delta
 }
 
 // GetBuild 获取构建（返回的是共享指针，调用方读取字段需自行持锁或用 Snapshot）。
